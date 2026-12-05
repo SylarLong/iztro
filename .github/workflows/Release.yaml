@@ -54,7 +54,7 @@ jobs:
         run: yarn test:release
 
       - name: Run tests
-        run: yarn test --runInBand
+        run: yarn test --no-file-parallelism
 
       - name: Lint
         run: yarn lint

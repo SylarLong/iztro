@@ -1,3 +1,4 @@
+import { afterEach, describe, expect, test } from 'vitest';
 import { kot, setLanguage, StarKey, t, withLanguage } from '../../i18n';
 
 describe('i18n', () => {

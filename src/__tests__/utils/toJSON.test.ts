@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest';
 import { serialize } from '../../utils/toJSON';
 
 describe('JSON 转换边界', () => {

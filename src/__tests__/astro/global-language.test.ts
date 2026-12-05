@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { astro, util } from '../../index';
 import { Config, Language } from '../../data/types';
 
