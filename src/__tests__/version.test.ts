@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest';
 import { version } from '../index';
 import { version as packageVersion } from '../../package.json';
 

@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'vitest';
 import { astro } from '../..';
 import { EarthlyBranchName, HeavenlyStemName } from '../../i18n';
 import {
