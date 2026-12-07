@@ -1,3 +1,4 @@
+import { beforeEach, describe, expect, test } from 'vitest';
 import { astro } from '../../index';
 
 // 单独运行于新的模块环境，避免其他测试修改全局配置或语言。
