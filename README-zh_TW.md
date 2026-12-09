@@ -150,7 +150,7 @@ from agents import Runner
 from iztro_agents import iztro_bazi_agent
 
 agent = iztro_bazi_agent()
-result = Runner.run_sync(agent, "男，陽曆 1994 年 2 月 21 日 18:00 出生。請結合八字大運，簡述我 2027 年的事業趨勢。")
+result = Runner.run_sync(agent, "陽曆出生日期：[日期]，出生時間：[時間]，性別：[性別]。請結合八字大運，簡述我 2027 年的事業趨勢。")
 print(result.final_output)
 ```
 
@@ -160,7 +160,7 @@ print(result.final_output)
 import { iztroBaziAgent, run } from "openai-iztro-agents";
 
 const agent = iztroBaziAgent();
-const result = await run(agent, "男，陽曆 1994 年 2 月 21 日 18:00 出生。請結合八字大運，簡述我 2027 年的事業趨勢。");
+const result = await run(agent, "陽曆出生日期：[日期]，出生時間：[時間]，性別：[性別]。請結合八字大運，簡述我 2027 年的事業趨勢。");
 console.log(result.finalOutput);
 ```
 

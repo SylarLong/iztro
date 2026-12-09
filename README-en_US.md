@@ -149,7 +149,7 @@ from agents import Runner
 from iztro_agents import iztro_bazi_agent
 
 agent = iztro_bazi_agent()
-result = Runner.run_sync(agent, "Male, born on February 21, 1994 at 18:00 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?")
+result = Runner.run_sync(agent, "Gregorian birth date: [date], birth time: [time], gender: [gender]. How does my ten-year luck cycle shape my career outlook for 2027?")
 print(result.final_output)
 ```
 
@@ -159,7 +159,7 @@ print(result.final_output)
 import { iztroBaziAgent, run } from "openai-iztro-agents";
 
 const agent = iztroBaziAgent();
-const result = await run(agent, "Male, born on February 21, 1994 at 18:00 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?");
+const result = await run(agent, "Gregorian birth date: [date], birth time: [time], gender: [gender]. How does my ten-year luck cycle shape my career outlook for 2027?");
 console.log(result.finalOutput);
 ```
 
