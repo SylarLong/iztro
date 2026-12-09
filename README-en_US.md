@@ -140,6 +140,29 @@ Build your own agent on any public hosted Iztro model with your own tools, MCP s
 - **Python** — `pip install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-python](https://github.com/SylarLong/openai-iztro-agents-python)
 - **TypeScript / JavaScript** — `npm install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-js](https://github.com/SylarLong/openai-iztro-agents-js)
 
+Get an API key from the [Iztro Console](https://platform.iztro.com/console) and set the server-side environment variable `ZIWEI_API_KEY`. Both examples ask a Bazi agent the same question.
+
+**Python** (`example.py`)
+
+```python
+from agents import Runner
+from iztro_agents import iztro_bazi_agent
+
+agent = iztro_bazi_agent()
+result = Runner.run_sync(agent, "Male, born on February 21, 1994 at 18:00 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?")
+print(result.final_output)
+```
+
+**JavaScript** (Node.js, `example.mjs`)
+
+```js
+import { iztroBaziAgent, run } from "openai-iztro-agents";
+
+const agent = iztroBaziAgent();
+const result = await run(agent, "Male, born on February 21, 1994 at 18:00 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?");
+console.log(result.finalOutput);
+```
+
 Both SDKs provide factories for all six public models, including `iztro_ziwei_fast_agent(...)` / `iztroZiweiFastAgent({...})` and `iztro_qimen_fast_agent(...)` / `iztroQimenFastAgent({...})`. See the [Models guide](https://api-doc.iztro.com/sdk/models) for the public calculation names returned by the API.
 
 Since SDK 0.3.0, the Python Bazi factories are `iztro_bazi_agent()` / `iztro_bazi_fast_agent()`; in JavaScript, use `iztroBaziAgent()` / `iztroBaziFastAgent()`.

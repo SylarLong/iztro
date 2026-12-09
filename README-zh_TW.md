@@ -141,6 +141,29 @@ JavaScript 和 Python 示例見 [`examples/chat-api`](./examples/chat-api)。完
 - **Python** —— `pip install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-python](https://github.com/SylarLong/openai-iztro-agents-python)
 - **TypeScript / JavaScript** —— `npm install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-js](https://github.com/SylarLong/openai-iztro-agents-js)
 
+從 [Iztro 控制台](https://platform.iztro.com/console) 取得 API key，設為伺服器環境變數 `ZIWEI_API_KEY`。以下兩個範例都用八字 Agent 回答同一個問題。
+
+**Python** (`example.py`)
+
+```python
+from agents import Runner
+from iztro_agents import iztro_bazi_agent
+
+agent = iztro_bazi_agent()
+result = Runner.run_sync(agent, "男，陽曆 1994 年 2 月 21 日 18:00 出生。請結合八字大運，簡述我 2027 年的事業趨勢。")
+print(result.final_output)
+```
+
+**JavaScript** (Node.js, `example.mjs`)
+
+```js
+import { iztroBaziAgent, run } from "openai-iztro-agents";
+
+const agent = iztroBaziAgent();
+const result = await run(agent, "男，陽曆 1994 年 2 月 21 日 18:00 出生。請結合八字大運，簡述我 2027 年的事業趨勢。");
+console.log(result.finalOutput);
+```
+
 兩個 SDK 都為六個公開模型提供便捷工廠，包括 `iztro_ziwei_fast_agent(...)` / `iztroZiweiFastAgent({...})` 和 `iztro_qimen_fast_agent(...)` / `iztroQimenFastAgent({...})`。API 返回的公開計算名稱見[模型指南](https://api-doc.iztro.com/sdk/models)。
 
 從 SDK 0.3.0 起，Python 的八字入口為 `iztro_bazi_agent()` / `iztro_bazi_fast_agent()`，JavaScript 對應 `iztroBaziAgent()` / `iztroBaziFastAgent()`。
