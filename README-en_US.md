@@ -140,7 +140,7 @@ Build your own agent on any public hosted Iztro model with your own tools, MCP s
 - **Python** — `pip install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-python](https://github.com/SylarLong/openai-iztro-agents-python)
 - **TypeScript / JavaScript** — `npm install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-js](https://github.com/SylarLong/openai-iztro-agents-js)
 
-Get an API key from the [Iztro Console](https://platform.iztro.com/console) and set the server-side environment variable `ZIWEI_API_KEY`. Both examples ask a Bazi agent the same question.
+Get an API key from the [Iztro Console](https://platform.iztro.com/console) and set the server-side environment variable `ZIWEI_API_KEY`. Both examples use the same fictional birth details.
 
 **Python** (`example.py`)
 
@@ -149,7 +149,7 @@ from agents import Runner
 from iztro_agents import iztro_bazi_agent
 
 agent = iztro_bazi_agent()
-result = Runner.run_sync(agent, "Gregorian birth date: [date], birth time: [time], gender: [gender]. How does my ten-year luck cycle shape my career outlook for 2027?")
+result = Runner.run_sync(agent, "Female, born on July 14, 1988 at 09:30 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?")
 print(result.final_output)
 ```
 
@@ -159,7 +159,7 @@ print(result.final_output)
 import { iztroBaziAgent, run } from "openai-iztro-agents";
 
 const agent = iztroBaziAgent();
-const result = await run(agent, "Gregorian birth date: [date], birth time: [time], gender: [gender]. How does my ten-year luck cycle shape my career outlook for 2027?");
+const result = await run(agent, "Female, born on July 14, 1988 at 09:30 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?");
 console.log(result.finalOutput);
 ```
 

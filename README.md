@@ -141,7 +141,7 @@ JavaScript 和 Python 示例见 [`examples/chat-api`](./examples/chat-api)。完
 - **Python** —— `pip install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-python](https://github.com/SylarLong/openai-iztro-agents-python)
 - **TypeScript / JavaScript** —— `npm install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-js](https://github.com/SylarLong/openai-iztro-agents-js)
 
-从 [Iztro 控制台](https://platform.iztro.com/console) 获取 API key，设为服务端环境变量 `ZIWEI_API_KEY`。以下两个示例都用八字 Agent 回答同一个问题。
+从 [Iztro 控制台](https://platform.iztro.com/console) 获取 API key，设为服务端环境变量 `ZIWEI_API_KEY`。以下两个示例使用同一份虚构的出生资料。
 
 **Python** (`example.py`)
 
@@ -150,7 +150,7 @@ from agents import Runner
 from iztro_agents import iztro_bazi_agent
 
 agent = iztro_bazi_agent()
-result = Runner.run_sync(agent, "公历出生日期：[日期]，出生时间：[时间]，性别：[性别]。请结合八字大运，简述我 2027 年的事业趋势。")
+result = Runner.run_sync(agent, "女，公历 1988 年 7 月 14 日 09:30 出生。请结合八字大运，简述我 2027 年的事业趋势。")
 print(result.final_output)
 ```
 
@@ -160,7 +160,7 @@ print(result.final_output)
 import { iztroBaziAgent, run } from "openai-iztro-agents";
 
 const agent = iztroBaziAgent();
-const result = await run(agent, "公历出生日期：[日期]，出生时间：[时间]，性别：[性别]。请结合八字大运，简述我 2027 年的事业趋势。");
+const result = await run(agent, "女，公历 1988 年 7 月 14 日 09:30 出生。请结合八字大运，简述我 2027 年的事业趋势。");
 console.log(result.finalOutput);
 ```
 
