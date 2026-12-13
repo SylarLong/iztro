@@ -172,13 +172,15 @@ export interface IFunctionalPalace extends Palace {
   notSelfMutaged: (withMutagens?: Mutagen | Mutagen[]) => boolean;
 
   /**
-   * 获取当前宫位产生四化的4个宫位数组，下标分别对【禄，权，科，忌】
+   * 获取当前宫干飞化落入的4个宫位引用，顺序为【禄，权，科，忌】。
+   * 保留重复宫位，自化返回当前宫位；使用所属星盘生成时的配置和语言。
    *
    * @version v2.1.0
    *
-   * @returns {(IFunctionalPalace | undefined)[]}
+   * @throws 未关联星盘、四化配置不完整或对应星曜没有所在宫位时抛出错误。
+   * @returns 固定长度为4的宫位引用元组
    */
-  mutagedPlaces: () => (IFunctionalPalace | undefined)[];
+  mutagedPlaces: () => [IFunctionalPalace, IFunctionalPalace, IFunctionalPalace, IFunctionalPalace];
 }
 
 /**
@@ -331,17 +333,33 @@ export default class FunctionalPalace implements IFunctionalPalace {
     return this.notHave(stars);
   };
 
-  mutagedPlaces = () => {
+  mutagedPlaces = (): [IFunctionalPalace, IFunctionalPalace, IFunctionalPalace, IFunctionalPalace] => {
     const { heavenlyStem } = this;
     const astrolabe = this.astrolabe();
 
     if (!astrolabe) {
-      return [];
+      throw new Error('mutagedPlaces requires an associated astrolabe.');
     }
 
-    const stars = mutagensToStars(heavenlyStem, ['禄', '权', '科', '忌']);
+    const resolve = (mutagen: Mutagen): IFunctionalPalace => {
+      const [star] = mutagensToStars(heavenlyStem, mutagen);
 
-    return stars.map((star) => astrolabe.star(star).palace());
+      if (!star) {
+        throw new Error(`mutagedPlaces cannot resolve star for ${mutagen}.`);
+      }
+
+      const palace = astrolabe.palaces.find((item) => item.has([star]));
+
+      if (!palace) {
+        throw new Error(`mutagedPlaces cannot resolve palace for ${mutagen} (${star}).`);
+      }
+
+      palace.setAstrolabe(astrolabe);
+
+      return palace;
+    };
+
+    return [resolve('禄'), resolve('权'), resolve('科'), resolve('忌')];
   };
 }
 
