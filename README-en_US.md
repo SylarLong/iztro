@@ -35,21 +35,27 @@
   
 </div>
 
-## iztro AI · Ziwei and Qimen models
+## iztro AI · Ziwei, Bazi and Qimen models
 
-Beyond the open-source charting library, `iztro` provides four public hosted specialist AI models. They call the server-side astrology tools automatically and are available through the Chat API or Iztro Agents SDK, so you do not have to maintain chart prompts or ask a general model to guess chart facts.
+Beyond the open-source charting library, `iztro` provides six public hosted specialist AI models. They call the server-side astrology tools automatically and are available through the Chat API or Iztro Agents SDK, so you do not have to maintain chart prompts or ask a general model to guess chart facts.
 
 | Model | Best for | Required input |
 | --- | --- | --- |
 | **`iztro-ziwei-v3`** | Natal personality, life pattern, compatibility, and longer-range decade, annual, monthly, or daily trends | Birth date, birth time, gender, and the topic to analyze |
-| **`iztro-qimen-v3`** | The decision, development, obstacles, and timing of one current matter, such as a partnership, negotiation, interview, launch, trip, or specific relationship step | The situation, one clear question, and the question time; **no birth details** |
 | **`iztro-ziwei-v3-fast`** | Faster single-person Ziwei analysis with lower token usage and lower per-request cost; the public response matches `iztro-ziwei-v3` | Birth date, birth time, gender, and the topic to analyze |
+| **`iztro-bazi-v3`** | Four Pillars consultations and follow-up questions about ten-year luck cycles, specific years, or months | Gregorian birth date, birth time, gender, and the topic to analyze |
+| **`iztro-bazi-fast-v3`** | One-off Bazi reports covering the natal Four Pillars, ten-year luck cycles and selected years | Gregorian birth date, birth time, gender, and the topic to analyze |
+| **`iztro-qimen-v3`** | The decision, development, obstacles, and timing of one current matter, such as a partnership, negotiation, interview, launch, trip, or specific relationship step | The situation, one clear question, and the question time; **no birth details** |
 | **`iztro-qimen-v3-fast`** | Faster Qimen decisions and timing with lower token usage and lower per-request cost; the public response matches `iztro-qimen-v3` | The situation, one clear question, and the question time; **no birth details** |
 
 ### `iztro-ziwei-v3`: charts and longer-term trends
 
 - Calls the `iztro` charting tools automatically and reads only the natal and timing layers needed for the question.
 - Uses Ziwei-specific prompting and reasoning, and can retain birth details and prior context in a session.
+
+### `iztro-bazi-v3`: Four Pillars and ten-year luck cycles
+
+Use the Gregorian birth date, birth time and gender to read the natal Four Pillars. Explore a year in the context of its ten-year luck cycle, then ask about specific months or days in the same session.
 
 ### `iztro-qimen-v3`: one matter, one chart, with optional timing
 
@@ -62,18 +68,21 @@ A strong Qimen request is: “We have discussed a distribution partnership twice
 ### Fast models
 
 - `iztro-ziwei-v3-fast` responds faster, uses fewer tokens, and costs less per request.
+- `iztro-bazi-fast-v3` generates a Four Pillars report for the requested periods in one response.
 - `iztro-qimen-v3-fast` responds faster, uses fewer tokens, and costs less per request.
 
-Both preserve the response shape and user-visible information of the corresponding v3 model.
+All three Fast variants preserve the response shape and user-visible information of the corresponding v3 model.
 
 > [!NOTE]
 > The `iztro` NPM package remains an open-source **Zi Wei Dou Shu charting library**. The AI models above are accessed through the API or Agents SDK; their Qimen capability is not a local Qimen module in this package.
 
-All four public models are available through these integration paths:
+All six public models are available through these integration paths:
+
+[Explore all six models on the Iztro platform](https://platform.iztro.com/)
 
 ### 1. iztro Chat API — call our HTTP API
 
-For conversational Ziwei or Qimen analysis, use the iztro Chat API. It requires an API key; see the [developer documentation](https://api-doc.iztro.com) and compare both options in the [Models guide](https://api-doc.iztro.com/sdk/qimen).
+For conversational Ziwei, Bazi or Qimen analysis, use the iztro Chat API. It requires an API key; see the [developer documentation](https://api-doc.iztro.com) and compare the six models in the [Models guide](https://api-doc.iztro.com/sdk/models).
 
 The examples below assume the console key is stored in the server-side `ZIWEI_API_KEY` environment variable. Never put it in browser code.
 
@@ -131,7 +140,32 @@ Build your own agent on any public hosted Iztro model with your own tools, MCP s
 - **Python** — `pip install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-python](https://github.com/SylarLong/openai-iztro-agents-python)
 - **TypeScript / JavaScript** — `npm install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-js](https://github.com/SylarLong/openai-iztro-agents-js)
 
-Both SDKs provide factories for all four public models, including `iztro_ziwei_fast_agent(...)` / `iztroZiweiFastAgent({...})` and `iztro_qimen_fast_agent(...)` / `iztroQimenFastAgent({...})`. See the [Models guide](https://api-doc.iztro.com/sdk/qimen) for the public calculation names returned by the API.
+Get an API key from the [Iztro Console](https://platform.iztro.com/console) and set the server-side environment variable `ZIWEI_API_KEY`. Both examples use the same fictional birth details.
+
+**Python** (`example.py`)
+
+```python
+from agents import Runner
+from iztro_agents import iztro_bazi_agent
+
+agent = iztro_bazi_agent()
+result = Runner.run_sync(agent, "Female, born on July 14, 1988 at 09:30 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?")
+print(result.final_output)
+```
+
+**JavaScript** (Node.js, `example.mjs`)
+
+```js
+import { iztroBaziAgent, run } from "openai-iztro-agents";
+
+const agent = iztroBaziAgent();
+const result = await run(agent, "Female, born on July 14, 1988 at 09:30 (Gregorian calendar). How does my ten-year luck cycle shape my career outlook for 2027?");
+console.log(result.finalOutput);
+```
+
+Both SDKs provide factories for all six public models, including `iztro_ziwei_fast_agent(...)` / `iztroZiweiFastAgent({...})` and `iztro_qimen_fast_agent(...)` / `iztroQimenFastAgent({...})`. See the [Models guide](https://api-doc.iztro.com/sdk/models) for the public calculation names returned by the API.
+
+Since SDK 0.3.0, the Python Bazi factories are `iztro_bazi_agent()` / `iztro_bazi_fast_agent()`; in JavaScript, use `iztroBaziAgent()` / `iztroBaziFastAgent()`.
 
 ### Full-stack demos
 

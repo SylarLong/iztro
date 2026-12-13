@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { astro } from '../../index';
 import FunctionalAstrolabe from '../../astro/FunctionalAstrolabe';
 import { Config, Language, Option } from '../../data/types';
@@ -190,14 +191,14 @@ describe('排盘上下文和参数校验', () => {
   });
 
   test('默认运限日期来自调用时钟，Date 和字符串查询结果一致', () => {
-    jest.useFakeTimers().setSystemTime(new Date(2026, 9, 12, 5, 30, 15));
+    vi.useFakeTimers().setSystemTime(new Date(2026, 9, 12, 5, 30, 15));
     try {
       const chart = astro.withOptions(birth);
       const explicit = chart.horoscope('2026-10-12 5:30:15').toJSON();
       expect(chart.horoscope().toJSON()).toEqual(explicit);
       expect(chart.horoscope(new Date()).toJSON()).toEqual(explicit);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

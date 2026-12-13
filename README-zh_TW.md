@@ -36,21 +36,27 @@
 </div>
 
 
-## iztro AI · 紫微與奇門模型
+## iztro AI · 紫微、八字與奇門模型
 
-除了開源排盤庫，`iztro` 還提供四個公開的託管專業 AI 模型。它們會自動調用服務端術數工具，並透過 Chat API 或 Iztro Agents SDK 接入；你不需要自行維護排盤提示詞，也不必讓通用模型猜測盤面。
+除了開源排盤庫，`iztro` 還提供六個公開的託管專業 AI 模型。它們會自動調用服務端術數工具，並透過 Chat API 或 Iztro Agents SDK 接入；你不需要自行維護排盤提示詞，也不必讓通用模型猜測盤面。
 
 | 模型 | 適合的問題 | 需要提供 |
 | --- | --- | --- |
 | **`iztro-ziwei-v3`** | 本命性格、人生格局、兩人適配度，以及大限、流年、流月、流日等中長期趨勢 | 出生日期、出生時間、性別和分析主題 |
-| **`iztro-qimen-v3`** | 一件當下具體事情的決斷、發展、阻力與應期，例如合作、談判、面試、上線、出行或關係中的下一步 | 事情背景、一個明確問題和問事時刻；**不需要出生資訊** |
 | **`iztro-ziwei-v3-fast`** | 回應更快、消耗更少 Token、調用成本更低的單人紫微分析；對外回應與 `iztro-ziwei-v3` 一致 | 出生日期、出生時間、性別和分析主題 |
+| **`iztro-bazi-v3`** | 八字四柱與十年大運解讀，可繼續追問具體年份或月份 | 陽曆出生日期、出生時間、性別和分析主題 |
+| **`iztro-bazi-fast-v3`** | 一次產生八字報告，涵蓋四柱本命、大運與指定流年 | 陽曆出生日期、出生時間、性別和分析主題 |
+| **`iztro-qimen-v3`** | 一件當下具體事情的決斷、發展、阻力與應期，例如合作、談判、面試、上線、出行或關係中的下一步 | 事情背景、一個明確問題和問事時刻；**不需要出生資訊** |
 | **`iztro-qimen-v3-fast`** | 回應更快、消耗更少 Token、調用成本更低的奇門決策與應期分析；對外回應與 `iztro-qimen-v3` 一致 | 事情背景、一個明確問題和問事時刻；**不需要出生資訊** |
 
 ### `iztro-ziwei-v3`：命盤與長期趨勢
 
 - 自動調用 `iztro` 排盤工具，按問題讀取本命、大限、流年、流月、流日等必要層級。
 - 針對紫微解讀優化提示詞與推理策略，並可在會話中記住出生資訊和此前上下文。
+
+### `iztro-bazi-v3`：四柱本命與十年大運
+
+根據陽曆出生日期、出生時間和性別排四柱。可以先結合大運解讀指定年份，再在同一對話中追問具體月份或日期。
 
 ### `iztro-qimen-v3`：一事一局的決斷與應期
 
@@ -63,18 +69,21 @@
 ### 快速模型
 
 - `iztro-ziwei-v3-fast` 回應更快、消耗更少 Token、調用成本更低。
+- `iztro-bazi-fast-v3` 一次產生八字報告，涵蓋四柱本命、大運與指定流年。
 - `iztro-qimen-v3-fast` 回應更快、消耗更少 Token、調用成本更低。
 
-兩者的回應結構和使用者可見資訊都與對應的 v3 模型一致。
+三款快速模型的回應結構和使用者可見資訊都與對應的 v3 模型一致。
 
 > [!NOTE]
 > NPM 套件 `iztro` 本身仍是開源的**紫微斗數排盤庫**；上述 AI 模型透過 API/Agents SDK 使用，其中奇門能力不是本地奇門排盤模組。
 
-四個公開模型都支援以下接入方式：
+六個公開模型都支援以下接入方式：
+
+[查看 Iztro 平台上的六個模型](https://platform.iztro.com/)
 
 ### 1. iztro Chat API —— 調用我們的 HTTP API
 
-如果你需要紫微或奇門對話能力，可以使用 iztro Chat API。使用時需要 API key，你可以在[開發者文檔](https://api-doc.iztro.com)查看完整介面，並透過[模型指南](https://api-doc.iztro.com/sdk/qimen)比較紫微與奇門。
+如果你需要紫微、八字或奇門對話能力，可以使用 iztro Chat API。使用時需要 API key，你可以在[開發者文檔](https://api-doc.iztro.com)查看完整介面，並透過[模型指南](https://api-doc.iztro.com/sdk/models)比較紫微、八字與奇門。
 
 以下範例假設你已把控制台產生的密鑰保存到服務端環境變數 `ZIWEI_API_KEY`。不要把密鑰寫入瀏覽器程式碼。
 
@@ -132,7 +141,32 @@ JavaScript 和 Python 示例見 [`examples/chat-api`](./examples/chat-api)。完
 - **Python** —— `pip install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-python](https://github.com/SylarLong/openai-iztro-agents-python)
 - **TypeScript / JavaScript** —— `npm install openai-iztro-agents` · [github.com/SylarLong/openai-iztro-agents-js](https://github.com/SylarLong/openai-iztro-agents-js)
 
-兩個 SDK 都為四個公開模型提供便捷工廠，包括 `iztro_ziwei_fast_agent(...)` / `iztroZiweiFastAgent({...})` 和 `iztro_qimen_fast_agent(...)` / `iztroQimenFastAgent({...})`。API 返回的公開計算名稱見[模型指南](https://api-doc.iztro.com/sdk/qimen)。
+從 [Iztro 控制台](https://platform.iztro.com/console) 取得 API key，設為伺服器環境變數 `ZIWEI_API_KEY`。以下兩個範例使用同一份虛構的出生資料。
+
+**Python** (`example.py`)
+
+```python
+from agents import Runner
+from iztro_agents import iztro_bazi_agent
+
+agent = iztro_bazi_agent()
+result = Runner.run_sync(agent, "女，陽曆 1988 年 7 月 14 日 09:30 出生。請結合八字大運，簡述我 2027 年的事業趨勢。")
+print(result.final_output)
+```
+
+**JavaScript** (Node.js, `example.mjs`)
+
+```js
+import { iztroBaziAgent, run } from "openai-iztro-agents";
+
+const agent = iztroBaziAgent();
+const result = await run(agent, "女，陽曆 1988 年 7 月 14 日 09:30 出生。請結合八字大運，簡述我 2027 年的事業趨勢。");
+console.log(result.finalOutput);
+```
+
+兩個 SDK 都為六個公開模型提供便捷工廠，包括 `iztro_ziwei_fast_agent(...)` / `iztroZiweiFastAgent({...})` 和 `iztro_qimen_fast_agent(...)` / `iztroQimenFastAgent({...})`。API 返回的公開計算名稱見[模型指南](https://api-doc.iztro.com/sdk/models)。
+
+從 SDK 0.3.0 起，Python 的八字入口為 `iztro_bazi_agent()` / `iztro_bazi_fast_agent()`，JavaScript 對應 `iztroBaziAgent()` / `iztroBaziFastAgent()`。
 
 ### 全棧演示
 

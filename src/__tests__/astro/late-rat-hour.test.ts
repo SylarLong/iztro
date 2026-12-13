@@ -1,3 +1,4 @@
+import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { lunar2solar } from 'lunar-lite';
 import { astro, star, util } from '../../index';
 import FunctionalAstrolabe from '../../astro/FunctionalAstrolabe';
