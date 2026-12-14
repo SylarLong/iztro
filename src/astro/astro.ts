@@ -1,4 +1,5 @@
 import { getHeavenlyStemAndEarthlyBranchBySolarDate, getSign, getZodiac, lunar2solar, solar2lunar } from 'lunar-lite';
+import type { AstrolabePlugins } from '..';
 import { CHINESE_TIME, EARTHLY_BRANCHES, HEAVENLY_STEMS, TIME_RANGE, earthlyBranches } from '../data';
 import { Language, Option, Plugin } from '../data/types';
 import {
@@ -31,6 +32,9 @@ import { registerPalaces } from '../utils/markdown';
 import { bindContext } from './context';
 import { validateDate, validateTimeIndex, validateGender, validateBoolean } from '../utils/validation';
 import { formatLunarDate, normalizeDayBoundary } from '../utils/date';
+
+// 只扩展排盘的默认返回类型，保留显式泛型，并避免要求基础星盘类实现第三方插件。
+type DefaultAstrolabe = FunctionalAstrolabe & AstrolabePlugins;
 
 const _plugins = [] as Plugin[];
 /**
@@ -69,7 +73,7 @@ export { config, getConfig, resetConfig } from './config';
  * @param language 输出语言
  * @returns 星盘信息
  */
-export function astrolabeBySolarDate<T extends FunctionalAstrolabe>(
+export function astrolabeBySolarDate<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   solarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -89,7 +93,7 @@ export function astrolabeBySolarDate<T extends FunctionalAstrolabe>(
  * @param language 输出语言
  * @returns 星盘信息
  */
-export function bySolar<T extends FunctionalAstrolabe>(
+export function bySolar<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   solarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -218,7 +222,7 @@ export function bySolar<T extends FunctionalAstrolabe>(
  * @param language 输出语言
  * @returns 星盘数据
  */
-export function astrolabeByLunarDate<T extends FunctionalAstrolabe>(
+export function astrolabeByLunarDate<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   lunarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -240,7 +244,7 @@ export function astrolabeByLunarDate<T extends FunctionalAstrolabe>(
  * @param language 输出语言
  * @returns 星盘数据
  */
-export function byLunar<T extends FunctionalAstrolabe>(
+export function byLunar<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   lunarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -368,7 +372,7 @@ export function rearrangeAstrolable<T extends FunctionalAstrolabe>({
  * @param param0 排盘参数
  * @returns 星盘信息
  */
-export function withOptions<T extends FunctionalAstrolabe>(option: Option): T {
+export function withOptions<T extends FunctionalAstrolabe = DefaultAstrolabe>(option: Option): T {
   const { type = 'solar', dateStr, timeIndex, gender, isLeapMonth, fixLeap, language, astroType, config: cfg } = option;
 
   if (!['solar', 'lunar'].includes(type)) throw new Error('invalid date type.');
