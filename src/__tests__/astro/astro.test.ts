@@ -1126,6 +1126,28 @@ describe('Astrolabe', () => {
     expect(result.star('紫微').palace()).toHaveProperty('name', '命宫');
   });
 
+  test('byLunar() accepts day 30 of a leap month after a 29-day regular month', () => {
+    // 2017: regular month 6 has 29 days, leap month 6 has 30 days (#320)
+    const lunar = astro.byLunar('2017-6-30', 2, '女', true);
+    const solar = astro.bySolar('2017-8-21', 2, '女');
+
+    expect(lunar).toHaveProperty('solarDate', '2017-8-21');
+    expect(lunar).toHaveProperty('lunarDate', '二〇一七年闰六月三十');
+    expect(lunar.chineseDate).toEqual(solar.chineseDate);
+    expect(lunar.earthlyBranchOfSoulPalace).toEqual(solar.earthlyBranchOfSoulPalace);
+    expect(lunar.earthlyBranchOfBodyPalace).toEqual(solar.earthlyBranchOfBodyPalace);
+    expect(lunar.fiveElementsClass).toEqual(solar.fiveElementsClass);
+    expect(lunar.palaces.map((palace) => palace.majorStars.map((star) => star.name))).toEqual(
+      solar.palaces.map((palace) => palace.majorStars.map((star) => star.name)),
+    );
+    expect(getMajorStarByLunarDate('2017-6-30', 2, true)).toEqual(getMajorStarBySolarDate('2017-8-21', 2));
+  });
+
+  test('rejects day 30 of the 29-day regular month even when its leap month has 30 days', () => {
+    expect(() => astro.byLunar('2017-6-30', 2, '女', false)).toThrow('invalid lunar date.');
+    expect(() => getMajorStarByLunarDate('2017-6-30', 2, false)).toThrow('invalid lunar date.');
+  });
+
   test('getZodiacBySolarDate()', () => {
     expect(getZodiacBySolarDate('2023-2-20')).toEqual('兔');
     expect(getZodiacBySolarDate('2023-2-20', 'en-US')).toEqual('rabbit');
