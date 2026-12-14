@@ -4,8 +4,9 @@ import { getHeavenlyStemAndEarthlyBranchBySolarDate, lunar2solar, normalizeDateS
 import { LunarYear } from 'lunar-typescript';
 import { EARTHLY_BRANCHES } from '../data';
 import { Astrolabe, DecadalHoroscope, Horoscope, MonthlyHoroscope, Plugin, YearlyHoroscope } from '../data/types';
-import { EarthlyBranchKey, EarthlyBranchName, HeavenlyStemName, kot, PalaceName, StarKey, StarName, t } from '../i18n';
+import { EarthlyBranchKey, EarthlyBranchName, HeavenlyStemName, kot, PalaceName, StarName, t } from '../i18n';
 import { getHoroscopeStar, getYearly12 } from '../star';
+import { matchesStar } from '../star/natalStar';
 import { IFunctionalStar } from '../star/FunctionalStar';
 import { fixEarthlyBranchIndex, fixIndex, getMutagensByHeavenlyStem, timeToIndex } from '../utils';
 import { getFlankingPalaces, getPalace, getSurroundedPalaces } from './analyzer';
@@ -16,6 +17,8 @@ import { getPalaceNames } from './palace';
 import FunctionalHoroscope, { IFunctionalHoroscope } from './FunctionalHoroscope';
 import { getConfig } from './config';
 import { validateDate, validateTimeIndex } from '../utils/validation';
+import type { MarkdownOptions } from '../data/types/markdown';
+import { formatAstrolabe, registerPalaces, registerTransitStars } from '../utils/markdown';
 import { serialize } from '../utils/toJSON';
 import { normalizeDayBoundary } from '../utils/date';
 
@@ -210,7 +213,7 @@ const _getHoroscopeBySolarDate = (
     },
   };
 
-  return new FunctionalHoroscope(scope, $);
+  return new FunctionalHoroscope(scope, $, _date);
 };
 
 /**
@@ -225,6 +228,16 @@ export interface IFunctionalAstrolabe extends Astrolabe {
    * @version 2.6.0
    */
   toJSON: () => Astrolabe;
+
+  /**
+   * 导出本命基本信息、生年四化和十二宫，可附逐宫飞化。
+   *
+   * @version 2.7.0
+   *
+   * @param options 【可选】Markdown 导出选项
+   * @returns 使用生成时语言和配置的 Markdown 文本
+   */
+  toMarkdown: (options?: MarkdownOptions) => string;
 
   /**
    * 插件注入方法
@@ -276,12 +289,12 @@ export interface IFunctionalAstrolabe extends Astrolabe {
   monthlyList: (year: number, fixLeap?: boolean) => MonthlyHoroscope[];
 
   /**
-   * 通过星耀名称获取到当前星耀的对象实例
+   * 通过星曜名称获取星曜实例。同名时可传入带汉字括注的消歧别名。
    *
    * @version v1.2.0
    *
-   * @param starName 星耀名称
-   * @returns 星耀实例
+   * @param starName 星曜名称或别名，例如 천월(天鉞)、천월(天月)
+   * @returns 星曜实例
    */
   star: (starName: StarName) => IFunctionalStar;
 
@@ -398,6 +411,7 @@ export default class FunctionalAstrolabe implements IFunctionalAstrolabe {
     this.body = data.body;
     this.fiveElementsClass = data.fiveElementsClass;
     this.palaces = data.palaces;
+    registerPalaces(this);
     this.copyright = data.copyright;
 
     return this;
@@ -410,12 +424,15 @@ export default class FunctionalAstrolabe implements IFunctionalAstrolabe {
 
   toJSON = (): Astrolabe => serialize<Astrolabe>(this);
 
+  toMarkdown = (options?: MarkdownOptions): string => formatAstrolabe(this, options);
+
   star = (starName: StarName): IFunctionalStar => {
     let targetStar: IFunctionalStar | undefined;
 
-    this.palaces.some((p) => {
-      [...p.majorStars, ...p.minorStars, ...p.adjectiveStars].some((item) => {
-        if (kot<StarKey>(item.name) === kot<StarKey>(starName)) {
+    const matches = matchesStar(starName);
+    this.palaces.forEach((p) => {
+      [...p.majorStars, ...p.minorStars, ...p.adjectiveStars].forEach((item) => {
+        if (matches(item)) {
           targetStar = item;
           targetStar.setPalace(p);
           targetStar.setAstrolabe(this);
@@ -438,18 +455,20 @@ export default class FunctionalAstrolabe implements IFunctionalAstrolabe {
 
     return [...this.palaces]
       .sort((previous, next) => previous.decadal.range[0] - next.decadal.range[0])
-      .map(({ index, name: palaceName, decadal }) => ({
-        index,
-        name: t('decadal'),
-        palaceName,
-        ageRange: [...decadal.range],
-        yearRange: [birthYear + decadal.range[0] - 1, birthYear + decadal.range[1] - 1],
-        heavenlyStem: decadal.heavenlyStem,
-        earthlyBranch: decadal.earthlyBranch,
-        palaceNames: getPalaceNames(index),
-        mutagen: getMutagensByHeavenlyStem(decadal.heavenlyStem),
-        stars: getHoroscopeStar(decadal.heavenlyStem, decadal.earthlyBranch, 'decadal'),
-      }));
+      .map(({ index, name: palaceName, decadal }) =>
+        registerTransitStars({
+          index,
+          name: t('decadal'),
+          palaceName,
+          ageRange: [...decadal.range],
+          yearRange: [birthYear + decadal.range[0] - 1, birthYear + decadal.range[1] - 1],
+          heavenlyStem: decadal.heavenlyStem,
+          earthlyBranch: decadal.earthlyBranch,
+          palaceNames: getPalaceNames(index),
+          mutagen: getMutagensByHeavenlyStem(decadal.heavenlyStem),
+          stars: getHoroscopeStar(decadal.heavenlyStem, decadal.earthlyBranch, 'decadal'),
+        }),
+      );
   };
 
   yearlyList = (indexOrName: number | PalaceName): YearlyHoroscope[] => {

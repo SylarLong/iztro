@@ -2,6 +2,8 @@ import { registerContextClass } from './context';
 import { SurroundedPalaces } from '../data/types';
 import { Mutagen, StarName } from '../i18n';
 import { isSurroundedByOneOfStars, isSurroundedByStars, notSurroundedByStars } from './analyzer';
+import type { MarkdownOptions } from '../data/types/markdown';
+import { formatSurpalaces } from '../utils/markdown';
 import { serialize } from '../utils/toJSON';
 
 export interface IFunctionalSurpalaces extends SurroundedPalaces {
@@ -11,6 +13,16 @@ export interface IFunctionalSurpalaces extends SurroundedPalaces {
    * @version 2.6.0
    */
   toJSON: () => SurroundedPalaces;
+
+  /**
+   * 按本宫、对宫、两个三合宫导出，可附这四宫的飞化。
+   *
+   * @version 2.7.0
+   *
+   * @param options 【可选】Markdown 导出选项
+   * @returns 使用生成时语言和配置的 Markdown 文本
+   */
+  toMarkdown: (options?: MarkdownOptions) => string;
 
   /**
    * 判断某一个宫位三方四正是否包含目标星耀，必须要全部包含才会返回true
@@ -77,6 +89,8 @@ export class FunctionalSurpalaces implements IFunctionalSurpalaces {
   }
 
   toJSON = (): SurroundedPalaces => serialize<SurroundedPalaces>(this);
+
+  toMarkdown = (options?: MarkdownOptions): string => formatSurpalaces(this, options);
 
   have = (stars: StarName[]): boolean => isSurroundedByStars(this, stars);
   notHave = (stars: StarName[]): boolean => notSurroundedByStars(this, stars);

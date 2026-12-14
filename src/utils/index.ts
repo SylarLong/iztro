@@ -1,4 +1,4 @@
-import { EARTHLY_BRANCHES, heavenlyStems, MUTAGEN, STARS_INFO } from '../data';
+import { EARTHLY_BRANCHES, MUTAGEN, STARS_INFO } from '../data';
 import { initStars } from '../star';
 import {
   Brightness,
@@ -10,26 +10,14 @@ import {
   StarName,
   kot,
   t,
-  StarKey,
+  starKeyOf,
 } from '../i18n';
 import FunctionalStar from '../star/FunctionalStar';
 import { HeavenlyStemAndEarthlyBranchDate } from 'lunar-lite/lib/types';
 import { solar2lunar } from 'lunar-lite';
 import { getConfig } from '../astro';
 import { normalizeDayBoundary } from './date';
-
-const getTargetMutagens = (heavenlyStem: HeavenlyStemKey) => {
-  const { mutagens } = getConfig();
-  let result;
-
-  if (mutagens && mutagens[heavenlyStem]) {
-    result = mutagens[heavenlyStem] ?? [];
-  } else {
-    result = heavenlyStems[heavenlyStem].mutagen ?? [];
-  }
-
-  return result;
-};
+import { getTargetMutagens } from './targetMutagens';
 
 /**
  * 用于处理索引，将索引锁定在 0~max 范围内
@@ -72,7 +60,7 @@ export const earthlyBranchIndexToPalaceIndex = (earthlyBranchName: EarthlyBranch
  * @param {number} index 所在宫位索引
  */
 export const getBrightness = (starName: StarName, index: number): Brightness => {
-  const star = kot<keyof typeof STARS_INFO>(starName);
+  const star = starKeyOf(starName) as keyof typeof STARS_INFO;
   const { brightness } = getConfig();
   const targetBrightness = brightness[star] ? brightness[star] : STARS_INFO[star]?.brightness;
 
@@ -85,10 +73,10 @@ export const getBrightness = (starName: StarName, index: number): Brightness => 
 
 export const getMutagen = (starName: StarName, heavenlyStemName: HeavenlyStemName): Mutagen => {
   const heavenlyStem = kot<HeavenlyStemKey>(heavenlyStemName, 'Heavenly');
-  const starKey = kot<StarKey>(starName);
+  const starKey = starKeyOf(starName);
   const target = getTargetMutagens(heavenlyStem);
 
-  return t<Mutagen>(MUTAGEN[target.indexOf(starKey as never)]);
+  return t<Mutagen>(MUTAGEN[target.indexOf(starKey)]);
 };
 
 export const getMutagensByHeavenlyStem = (heavenlyStemName: HeavenlyStemName): StarName[] => {

@@ -1,11 +1,16 @@
+import type { LunarDate } from 'lunar-lite/lib/types';
 import { registerContextClass } from './context';
 import { Horoscope, Scope } from '../data/types';
-import { Mutagen, MutagenKey, PalaceKey, PalaceName, StarKey, StarName, kot } from '../i18n';
+import { Mutagen, MutagenKey, PalaceKey, PalaceName, StarName, kot, starKeyOf, t } from '../i18n';
 import { IFunctionalAstrolabe } from './FunctionalAstrolabe';
 import { IFunctionalSurpalaces } from './FunctionalSurpalaces';
 import { IFunctionalPalace } from './FunctionalPalace';
 import { mergeStars } from '../utils';
+import { targets } from '../utils/targetMutagens';
+import { starLocations } from '../star/natalStar';
 import { MUTAGEN } from '../data';
+import type { HoroscopeMarkdownOptions } from '../data/types/markdown';
+import { formatHoroscope, registerTransitStars } from '../utils/markdown';
 import { serialize } from '../utils/toJSON';
 
 const _getHoroscopePalaceIndex = ($: IFunctionalHoroscope, scope: Scope, palaceName: PalaceName) => {
@@ -26,6 +31,16 @@ export interface IFunctionalHoroscope extends Horoscope {
    * @version 2.6.0
    */
   toJSON: () => Horoscope;
+
+  /**
+   * 默认导出全部运限，不附本命盘。筛选章节不影响飞化叠宫。
+   *
+   * @version 2.7.0
+   *
+   * @param options 【可选】Markdown 导出选项
+   * @returns 使用生成时语言和配置的 Markdown 文本
+   */
+  toMarkdown: (options?: HoroscopeMarkdownOptions) => string;
 
   /**
    * 获取小限宫位
@@ -118,7 +133,8 @@ export default class FunctionalHoroscope implements IFunctionalHoroscope {
   hourly;
   astrolabe;
 
-  constructor(data: Horoscope, astrolabe: IFunctionalAstrolabe) {
+  constructor(data: Horoscope, astrolabe: IFunctionalAstrolabe, lunarDate?: LunarDate) {
+    this.toMarkdown = (options) => formatHoroscope(this, options, lunarDate);
     this.lunarDate = data.lunarDate;
     this.solarDate = data.solarDate;
     this.decadal = data.decadal;
@@ -128,11 +144,14 @@ export default class FunctionalHoroscope implements IFunctionalHoroscope {
     this.daily = data.daily;
     this.hourly = data.hourly;
     this.astrolabe = astrolabe;
+    [data.decadal, data.age, data.yearly, data.monthly, data.daily, data.hourly].forEach(registerTransitStars);
 
     return this;
   }
 
   toJSON = (): Horoscope => serialize<Horoscope>(this);
+
+  toMarkdown: (options?: HoroscopeMarkdownOptions) => string;
 
   agePalace = () => {
     return this.astrolabe.palace(this.age.index);
@@ -162,8 +181,8 @@ export default class FunctionalHoroscope implements IFunctionalHoroscope {
     }
 
     const stars = mergeStars(this.decadal.stars, this.yearly.stars)[palaceIndex];
-    const starKeys = stars.map((item) => kot<StarKey>(item.name));
-    const horoscopeStarKeys = horoscopeStar.map((item) => kot<StarKey>(item));
+    const starKeys = stars.map((item) => starKeyOf(item.name));
+    const horoscopeStarKeys = horoscopeStar.map(starKeyOf);
 
     return horoscopeStarKeys.every((star) => starKeys.includes(star));
   };
@@ -180,8 +199,8 @@ export default class FunctionalHoroscope implements IFunctionalHoroscope {
     }
 
     const stars = mergeStars(this.decadal.stars, this.yearly.stars)[palaceIndex];
-    const starKeys = stars.map((item) => kot<StarKey>(item.name));
-    const horoscopeStarKeys = horoscopeStar.map((item) => kot<StarKey>(item));
+    const starKeys = stars.map((item) => starKeyOf(item.name));
+    const horoscopeStarKeys = horoscopeStar.map(starKeyOf);
 
     return horoscopeStarKeys.every((star) => !starKeys.includes(star));
   };
@@ -198,8 +217,8 @@ export default class FunctionalHoroscope implements IFunctionalHoroscope {
     }
 
     const stars = mergeStars(this.decadal.stars, this.yearly.stars)[palaceIndex];
-    const starKeys = stars.map((item) => kot<StarKey>(item.name));
-    const horoscopeStarKeys = horoscopeStar.map((item) => kot<StarKey>(item));
+    const starKeys = stars.map((item) => starKeyOf(item.name));
+    const horoscopeStarKeys = horoscopeStar.map(starKeyOf);
 
     return horoscopeStarKeys.some((star) => starKeys.includes(star));
   };
@@ -215,12 +234,15 @@ export default class FunctionalHoroscope implements IFunctionalHoroscope {
       return false;
     }
 
-    const majorStars = this.astrolabe.palace(palaceIndex)?.majorStars ?? [];
-    const minorStars = this.astrolabe.palace(palaceIndex)?.minorStars ?? [];
-    const stars = mergeStars([majorStars], [minorStars])[0].map((star) => kot<StarKey>(star.name));
-    const mutagenIndex = MUTAGEN.indexOf(kot<MutagenKey>(horoscopeMutagen));
+    const item = this[scope];
+    const index = MUTAGEN.indexOf(kot<MutagenKey>(horoscopeMutagen));
+    const name = item.mutagen[index];
+    if (!name) return false;
 
-    return stars.includes(kot<StarKey>(this[scope].mutagen[mutagenIndex]));
+    // 生成的运限按天干取原始标识，兼容导入的运限使用不同四化表。
+    const key = targets(item.heavenlyStem)[index];
+    const target = key && t(key) === name ? key : starKeyOf(name);
+    return starLocations([this.astrolabe.palaces[palaceIndex]]).has(target);
   };
 }
 

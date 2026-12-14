@@ -6,6 +6,8 @@ import transJaJP from './locales/ja-JP';
 import transEnUS from './locales/en-US';
 import transViVN from './locales/vi-VN';
 import { Language } from '../data/types';
+import type { StarKey } from './types';
+import starZhCN from './locales/zh-CN/star';
 import { STAR_ALIASES } from './starAliases';
 import { LANGUAGES } from '../data/constants';
 
@@ -29,6 +31,26 @@ const resources: { [key: Language]: { translation: { [key: string]: string } } }
     translation: transViVN,
   },
 };
+
+// 仅索引星曜，避免英文 horse 等名称先命中生肖。无括注的同名译名沿用词表中的首项。
+const starNames = new Map<string, StarKey>(Object.entries(STAR_ALIASES));
+const starKeys = Object.keys(starZhCN) as StarKey[];
+for (const { translation } of Object.values(resources)) {
+  for (const key of starKeys) {
+    const name = translation[key];
+    if (name && !starNames.has(name)) starNames.set(name, key);
+  }
+}
+
+/**
+ * 按消歧别名或星曜译名反查，兼容直接传入的内部标识。
+ *
+ * @internal
+ * @version 2.7.0
+ * @param name 星曜名称
+ * @returns 星曜内部标识
+ */
+export const starKeyOf = (name: string): StarKey => starNames.get(name) ?? (name as StarKey);
 
 // 设置默认语言和加载翻译文件
 i18next.init({ lng: 'zh-CN', resources });

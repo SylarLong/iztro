@@ -9,12 +9,21 @@
 
 ## 未发布
 
+- 🪄 功能（feature）
+
+  - 星盘、宫位、星曜、三方四正、夹宫和运限新增同步方法 `toMarkdown()`，沿用排盘时的语言和配置，支持精简输出。可在本命盘和组合导出中隐藏出生信息，运限仍保留查询日期和虚岁。原有 `toJSON()` 输出不变。
+  - 运限默认导出全部层级，可用 `scopes` 筛选章节，用 `includeAstrolabe` 附上本命盘。除单星外，可用 `includeFlyingMutagens` 开启宫干飞化，按内部星曜标识区分同名星，保留自化、重复落宫和未定位项。筛选运限章节不影响叠宫计算。
+  - 从包入口导出 `MarkdownOptions`、`HoroscopeMarkdownOptions` 和 `HoroscopeScope` 类型。
+
 - 🛠️ 修复（fix）
 
+  - 修复同名星曜导致的星曜查询、宫位判断、飞化、自化和运限四化定位错误。韩语可用 `천상(天相)`、`천상(天傷)`、`천월(天鉞)`、`천월(天月)` 精确查询，保留原有显示名称和未加括注的同名匹配行为。英文星名 `horse` 正确对应天马。
   - 完善 `mutagedPlaces()`：按宫干飞化返回固定四项的宫位引用元组，顺序为禄、权、科、忌，保留重复宫位及自化引用。未关联星盘、四化配置不完整或找不到目标宫位时改为明确抛错；依赖旧空数组行为的调用方需改为捕获异常。
 
 - 🧹 琐事（Chore）
 
+  - 运行时依赖 `i18next` 升级至 `^26.3.4`，开发依赖链中的 `terser` 和 `cross-spawn` 分别更新至 `5.51.4` 和 `7.1.2`。
+  - 测试框架从 Jest 迁移至 Vitest，保留 `yarn test` 入口。串行运行改用 `yarn test --no-file-parallelism`。
   - 清理 `terser-webpack-plugin` 遗留的 `serialize-javascript` 版本覆盖及对应锁文件条目。当前锁定的 `terser-webpack-plugin@5.6.1` 已移除该依赖。
 
 ## v2.6.5（2026.11.05 发布）

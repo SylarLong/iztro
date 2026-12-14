@@ -2,7 +2,7 @@ import { getHeavenlyStemAndEarthlyBranchBySolarDate } from 'lunar-lite';
 import { initStars } from '.';
 import { t } from '../i18n';
 import { fixIndex, getBrightness, getMutagen } from '../utils';
-import FunctionalStar from './FunctionalStar';
+import { natalStar } from './natalStar';
 import { getStartIndex } from './location';
 import { getConfig } from '../astro';
 import { AstrolabeParam } from '../data/types';
@@ -58,10 +58,7 @@ export const getMajorStar = (param: AstrolabeParam) => {
     // 安紫微星系，起始宫逆时针安
     if (s !== '') {
       stars[fixIndex(ziweiIndex - i)].push(
-        new FunctionalStar({
-          name: t(s),
-          type: 'major',
-          scope: 'origin',
+        natalStar(s, 'major', {
           brightness: getBrightness(t(s), fixIndex(ziweiIndex - i)),
           mutagen: getMutagen(t(s), yearly[0]),
         }),
@@ -72,10 +69,7 @@ export const getMajorStar = (param: AstrolabeParam) => {
   tianfuGroup.forEach((s, i) => {
     if (s !== '') {
       stars[fixIndex(tianfuIndex + i)].push(
-        new FunctionalStar({
-          name: t(s),
-          type: 'major',
-          scope: 'origin',
+        natalStar(s, 'major', {
           brightness: getBrightness(t(s), fixIndex(tianfuIndex + i)),
           mutagen: getMutagen(t(s), yearly[0]),
         }),
