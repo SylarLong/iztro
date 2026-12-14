@@ -3045,10 +3045,10 @@ lru-cache@^6.0.0:
   dependencies:
     yallist "^4.0.0"
 
-lunar-lite@^0.2.8:
-  version "0.2.8"
-  resolved "https://registry.npmjs.org/lunar-lite/-/lunar-lite-0.2.8.tgz#a0caad44ee65c75d28c9430c890c544f9c5572ee"
-  integrity sha512-Y4tba4RaIFI0ikImJhgoEsyqtDE64lJIM3yFwRX01dbmagCDq7rNmpDQFrSFFy4WXeuywdRVFpIBoT1GGCEizw==
+lunar-lite@^0.2.9:
+  version "0.2.9"
+  resolved "https://registry.npmjs.org/lunar-lite/-/lunar-lite-0.2.9.tgz#78c9cc059d73eb6e1a8a0fbe2a60243befd3790f"
+  integrity sha512-yBME4vIT3nohm3yLy0M7zT/yqMNexS3OW3ds1IE4kgcx2JKPO7jOVOC9MOPiAZeyG0XRY/DFI8OkMP3Ol2CAiw==
   dependencies:
     lunar-typescript "^1.8.6"
 

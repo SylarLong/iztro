@@ -11,6 +11,10 @@
 
   - 清理 `terser-webpack-plugin` 遗留的 `serialize-javascript` 版本覆盖及对应锁文件条目。当前锁定的 `terser-webpack-plugin@5.6.1` 已移除该依赖。
 
+- 🛠️ 修复（fix）
+
+  - `lunar-lite` 升级至 0.2.9。闰月第 30 天在同号平月只有 29 天时（如 2017 年闰六月三十），`astro.byLunar` 等农历日期入口不再抛出 `only 29 days in lunar year 2017 month 6`，排盘结果与对应公历日期 `astro.bySolar('2017-8-21', ...)` 一致（#320）。
+
 ## v2.6.5（2026.11.05 发布）
 
 - 🪄 功能（feature）
