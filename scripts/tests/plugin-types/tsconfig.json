@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "es2020",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "paths": { "iztro": ["../../../src/index.ts"] }
+  },
+  "files": ["../../../src/__tests__/astro/plugin.test.ts"],
+  "include": ["*.ts"]
+}

@@ -1,15 +1,19 @@
 import { registerContextClass } from './context';
 import { Palace } from '../data/types';
-import { Mutagen, PalaceName, StarName } from '../i18n';
+import { Mutagen, PalaceName, StarName, t } from '../i18n';
+import { starLocations } from '../star/natalStar';
+import { targets } from '../utils/targetMutagens';
 import { IFunctionalAstrolabe } from './FunctionalAstrolabe';
 import {
   hasMutagenInPlace,
   hasOneOfStars,
   hasStars,
-  mutagensToStars,
+  mutagenKeys,
   notHaveMutagenInPalce,
   notHaveStars,
 } from './analyzer';
+import type { MarkdownOptions } from '../data/types/markdown';
+import { formatPalace } from '../utils/markdown';
 import { serialize } from '../utils/toJSON';
 
 /**
@@ -24,6 +28,16 @@ export interface IFunctionalPalace extends Palace {
    * @version 2.6.0
    */
   toJSON: () => Palace;
+
+  /**
+   * 导出当前宫位及星曜，可附本宫的四项飞化。
+   *
+   * @version 2.7.0
+   *
+   * @param options 【可选】Markdown 导出选项
+   * @returns 使用生成时语言和配置的 Markdown 文本
+   */
+  toMarkdown: (options?: MarkdownOptions) => string;
 
   /**
    * 判断某个宫位内是否有传入的星耀，要所有星耀都在宫位内才会返回true
@@ -172,13 +186,16 @@ export interface IFunctionalPalace extends Palace {
   notSelfMutaged: (withMutagens?: Mutagen | Mutagen[]) => boolean;
 
   /**
-   * 获取当前宫位产生四化的4个宫位数组，下标分别对【禄，权，科，忌】
+   * 获取当前宫干飞化落入的4个宫位引用，顺序为【禄，权，科，忌】。
+   * 按内部星曜标识定位，保留重复宫位，自化返回当前宫位。使用所属星盘生成时的配置和语言。
    *
    * @version v2.1.0
+   * @since 2.7.0 固定返回四项，无法解析时抛出错误。
    *
-   * @returns {(IFunctionalPalace | undefined)[]}
+   * @throws 未关联星盘、四化配置不完整或对应星曜没有所在宫位时抛出错误。
+   * @returns 固定长度为4的宫位引用元组
    */
-  mutagedPlaces: () => (IFunctionalPalace | undefined)[];
+  mutagedPlaces: () => [IFunctionalPalace, IFunctionalPalace, IFunctionalPalace, IFunctionalPalace];
 }
 
 /**
@@ -226,6 +243,8 @@ export default class FunctionalPalace implements IFunctionalPalace {
 
   toJSON = (): Palace => serialize<Palace>(this);
 
+  toMarkdown = (options?: MarkdownOptions): string => formatPalace(this, options);
+
   has = (stars: StarName[]): boolean => hasStars(this, stars);
   notHave = (stars: StarName[]): boolean => notHaveStars(this, stars);
   hasOneOf = (stars: StarName[]): boolean => hasOneOfStars(this, stars);
@@ -252,13 +271,14 @@ export default class FunctionalPalace implements IFunctionalPalace {
     }
 
     const { heavenlyStem } = this;
-    const stars = mutagensToStars(heavenlyStem, withMutagens);
+    const stars = mutagenKeys(heavenlyStem, withMutagens);
 
-    if (!stars || !stars.length) {
+    if (!stars.length) {
       return false;
     }
 
-    return toPalace.has(stars);
+    const locations = starLocations([toPalace]);
+    return stars.every((key) => locations.has(key));
   };
 
   fliesOneOfTo = (to: number | PalaceName, withMutagens: Mutagen[]) => {
@@ -268,13 +288,14 @@ export default class FunctionalPalace implements IFunctionalPalace {
       return false;
     }
     const { heavenlyStem } = this;
-    const stars = mutagensToStars(heavenlyStem, withMutagens);
+    const stars = mutagenKeys(heavenlyStem, withMutagens);
 
-    if (!stars || !stars.length) {
+    if (!stars.length) {
       return true;
     }
 
-    return toPalace.hasOneOf(stars);
+    const locations = starLocations([toPalace]);
+    return stars.some((key) => locations.has(key));
   };
 
   notFlyTo = (to: number | PalaceName, withMutagens: Mutagen | Mutagen[]) => {
@@ -285,20 +306,22 @@ export default class FunctionalPalace implements IFunctionalPalace {
     }
 
     const { heavenlyStem } = this;
-    const stars = mutagensToStars(heavenlyStem, withMutagens);
+    const stars = mutagenKeys(heavenlyStem, withMutagens);
 
-    if (!stars || !stars.length) {
+    if (!stars.length) {
       return true;
     }
 
-    return toPalace.notHave(stars);
+    const locations = starLocations([toPalace]);
+    return !stars.some((key) => locations.has(key));
   };
 
   selfMutaged = (withMutagens: Mutagen | Mutagen[]) => {
     const { heavenlyStem } = this;
-    const stars = mutagensToStars(heavenlyStem, withMutagens);
+    const stars = mutagenKeys(heavenlyStem, withMutagens);
 
-    return this.has(stars);
+    const locations = starLocations([this]);
+    return stars.every((key) => locations.has(key));
   };
 
   selfMutagedOneOf = (withMutagens?: Mutagen[]) => {
@@ -311,9 +334,10 @@ export default class FunctionalPalace implements IFunctionalPalace {
     }
 
     const { heavenlyStem } = this;
-    const stars = mutagensToStars(heavenlyStem, muts);
+    const stars = mutagenKeys(heavenlyStem, muts);
 
-    return this.hasOneOf(stars);
+    const locations = starLocations([this]);
+    return stars.some((key) => locations.has(key));
   };
 
   notSelfMutaged = (withMutagens?: Mutagen | Mutagen[]) => {
@@ -326,22 +350,41 @@ export default class FunctionalPalace implements IFunctionalPalace {
     }
 
     const { heavenlyStem } = this;
-    const stars = mutagensToStars(heavenlyStem, muts);
+    const stars = mutagenKeys(heavenlyStem, muts);
 
-    return this.notHave(stars);
+    const locations = starLocations([this]);
+    return !stars.some((key) => locations.has(key));
   };
 
-  mutagedPlaces = () => {
+  mutagedPlaces = (): [IFunctionalPalace, IFunctionalPalace, IFunctionalPalace, IFunctionalPalace] => {
     const { heavenlyStem } = this;
     const astrolabe = this.astrolabe();
 
     if (!astrolabe) {
-      return [];
+      throw new Error('mutagedPlaces requires an associated astrolabe.');
     }
 
-    const stars = mutagensToStars(heavenlyStem, ['禄', '权', '科', '忌']);
+    const locations = starLocations(astrolabe.palaces);
+    const keys = targets(heavenlyStem);
+    const resolve = (index: number, mutagen: Mutagen): IFunctionalPalace => {
+      const star = keys[index];
 
-    return stars.map((star) => astrolabe.star(star).palace());
+      if (!star) {
+        throw new Error(`mutagedPlaces cannot resolve star for ${mutagen}.`);
+      }
+
+      const palace = locations.get(star);
+
+      if (!palace) {
+        throw new Error(`mutagedPlaces cannot resolve palace for ${mutagen} (${t(star)}).`);
+      }
+
+      palace.setAstrolabe(astrolabe);
+
+      return palace;
+    };
+
+    return [resolve(0, '禄'), resolve(1, '权'), resolve(2, '科'), resolve(3, '忌')];
   };
 }
 

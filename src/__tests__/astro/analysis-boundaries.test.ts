@@ -41,7 +41,7 @@ describe('宫位、星曜和运限查询边界', () => {
     expect(palace.fliesTo('迁移', '禄')).toBe(false);
     expect(palace.fliesOneOfTo('迁移', ['禄'])).toBe(false);
     expect(palace.notFlyTo('迁移', '禄')).toBe(false);
-    expect(palace.mutagedPlaces()).toEqual([]);
+    expect(() => palace.mutagedPlaces()).toThrow('mutagedPlaces requires an associated astrolabe.');
     palace.setAstrolabe(chart);
     expect(palace.fliesTo(unknownPalace, '禄')).toBe(false);
     expect(palace.fliesOneOfTo(unknownPalace, ['禄'])).toBe(false);
@@ -82,7 +82,7 @@ describe('宫位、星曜和运限查询边界', () => {
     const horoscope = chart.horoscope('2026-10-12', 3);
     expect(horoscope.hasHoroscopeMutagen('命宫', 'origin', '禄')).toBe(false);
     expect(chart.decadalList()[0].mutagen).toEqual([]);
-    expect(chart.palace('命宫')!.mutagedPlaces()).toEqual([]);
+    expect(() => chart.palace('命宫')!.mutagedPlaces()).toThrow('mutagedPlaces cannot resolve star for 禄.');
   });
 
   test('三方四正的四化排除查询能区分命中和未命中', () => {

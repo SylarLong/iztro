@@ -136,12 +136,45 @@ describe('astro/palace', () => {
     expect(astrolabe.palace('仆役')?.notSelfMutaged('权')).toBeTruthy();
     expect(astrolabe.palace('仆役')?.notSelfMutaged(['权', '科'])).toBeFalsy();
 
-    const palaces = astrolabe.palace('命宫')?.mutagedPlaces() ?? [];
+    const palaces = astrolabe.palace('命宫')!.mutagedPlaces();
+    const tupleLength: 4 = palaces.length;
 
-    expect(palaces).toHaveLength(4);
-    expect(palaces[0]).toHaveProperty('name', '命宫');
-    expect(palaces[1]).toHaveProperty('name', '迁移');
-    expect(palaces[2]).toHaveProperty('name', '仆役');
-    expect(palaces[3]).toHaveProperty('name', '兄弟');
+    expect(tupleLength).toBe(4);
+    expect(palaces[0]).toBe(astrolabe.palace('命宫'));
+    expect(palaces[1]).toBe(astrolabe.palace('迁移'));
+    expect(palaces[2]).toBe(astrolabe.palace('仆役'));
+    expect(palaces[3]).toBe(astrolabe.palace('兄弟'));
+  });
+
+  test('mutagedPlaces 保留重复引用，并隔离后续配置及语言变化', () => {
+    astro.config({ mutagens: { 辛: ['紫微', '天机', '紫微', '武曲'] } });
+    const chart = astro.bySolar('2000-8-16', 3, '男', true, 'en-US');
+    const palace = chart.palace('命宫')!;
+    const expected = (['紫微', '天机', '紫微', '武曲'] as const).map((name) => chart.star(name).palace());
+    astro.resetConfig();
+    astro.config({ mutagens: { 辛: [] }, language: 'ja-JP' });
+    astro.bySolar('2001-1-1', 0, '女');
+
+    const result = palace.mutagedPlaces();
+    expect(result).toHaveLength(4);
+    result.forEach((item, index) => expect(item).toBe(expected[index]));
+    expect(result[0]).toBe(result[2]);
+    result.forEach((item) => expect(item.astrolabe()).toBe(chart));
+  });
+
+  test('mutagedPlaces 对缺少四化项的配置抛错，不移动后续索引', () => {
+    astro.config({ mutagens: { 辛: ['巨门', '太阳', '文曲'] } });
+    const palace = astro.bySolar('2000-8-16', 3, '男').palace('命宫')!;
+    expect(() => palace.mutagedPlaces()).toThrow('mutagedPlaces cannot resolve star for 忌.');
+  });
+
+  test('mutagedPlaces 对星盘中缺失的四化星曜抛错', () => {
+    const chart = astro.bySolar('2000-8-16', 3, '男');
+    chart.palaces.forEach((palace) => {
+      palace.majorStars = palace.majorStars.filter((star) => star.name !== '巨门');
+    });
+    expect(() => chart.palace('命宫')!.mutagedPlaces()).toThrow(
+      'mutagedPlaces cannot resolve palace for 禄 (巨门).',
+    );
   });
 });

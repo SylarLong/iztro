@@ -1,5 +1,5 @@
 import { Config } from '../data/types';
-import { BrightnessKey, HeavenlyStemKey, StarKey, getGlobalLanguage, kot, setLanguage } from '../i18n';
+import { BrightnessKey, HeavenlyStemKey, StarKey, getGlobalLanguage, kot, setLanguage, starKeyOf } from '../i18n';
 import { LANGUAGES } from '../data/constants';
 
 type ResolvedConfig = {
@@ -98,12 +98,12 @@ export const resolveConfig = (options: Config = {}, base = getConfig()): Resolve
   });
   if (options.mutagens) {
     Object.entries(options.mutagens).forEach(([key, stars]) => {
-      result.mutagens[kot<HeavenlyStemKey>(key)] = stars.map((star) => kot<StarKey>(star));
+      result.mutagens[kot<HeavenlyStemKey>(key)] = stars.map(starKeyOf);
     });
   }
   if (options.brightness) {
     Object.entries(options.brightness).forEach(([key, levels]) => {
-      result.brightness[kot<StarKey>(key)] = levels.map((level) => kot<BrightnessKey>(level));
+      result.brightness[starKeyOf(key)] = levels.map((level) => kot<BrightnessKey>(level));
     });
   }
   return result;

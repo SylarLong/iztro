@@ -1,6 +1,8 @@
 import { registerContextClass } from './context';
 import { FlankingPalaces } from '../data/types';
 import { Mutagen, StarName } from '../i18n';
+import type { MarkdownOptions } from '../data/types/markdown';
+import { formatFlankingPalaces } from '../utils/markdown';
 import { serialize } from '../utils/toJSON';
 import { isFlankedByOneOfStars, isFlankedByStars, notFlankedByStars } from './analyzer';
 
@@ -16,6 +18,16 @@ export interface IFunctinalFlankingPalaces extends FlankingPalaces {
    * @version 2.6.0
    */
   toJSON: () => FlankingPalaces;
+
+  /**
+   * 依次导出前宫和后宫，可附两宫的飞化。
+   *
+   * @version 2.7.0
+   *
+   * @param options 【可选】Markdown 导出选项
+   * @returns 使用生成时语言和配置的 Markdown 文本
+   */
+  toMarkdown: (options?: MarkdownOptions) => string;
 
   /**
    * 判断两个夹宫内是否包含全部目标星曜。
@@ -83,6 +95,8 @@ export class FunctionalFlankingPalaces implements IFunctinalFlankingPalaces {
   }
 
   toJSON = (): FlankingPalaces => serialize<FlankingPalaces>(this);
+
+  toMarkdown = (options?: MarkdownOptions): string => formatFlankingPalaces(this, options);
   have = (stars: StarName[]): boolean => isFlankedByStars(this, stars);
   notHave = (stars: StarName[]): boolean => notFlankedByStars(this, stars);
   haveOneOf = (stars: StarName[]): boolean => isFlankedByOneOfStars(this, stars);

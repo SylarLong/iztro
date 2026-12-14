@@ -1,36 +1,21 @@
 import { MUTAGEN } from '../data';
 import { Star, SurroundedPalaces } from '../data/types';
-import { HeavenlyStemName, kot, Mutagen, MutagenKey, PalaceKey, PalaceName, StarKey, StarName } from '../i18n';
-import { fixEarthlyBranchIndex, fixIndex, getMutagensByHeavenlyStem } from '../utils';
+import { HeavenlyStemName, kot, Mutagen, MutagenKey, PalaceKey, PalaceName, StarName, t } from '../i18n';
+import { fixEarthlyBranchIndex, fixIndex } from '../utils';
 import { IFunctionalAstrolabe } from './FunctionalAstrolabe';
 import { IFunctionalPalace } from './FunctionalPalace';
 import { FunctionalSurpalaces, IFunctionalSurpalaces } from './FunctionalSurpalaces';
 import { FunctionalFlankingPalaces, IFunctinalFlankingPalaces } from './FunctionalFlankingPalaces';
+import { targets } from '../utils/targetMutagens';
+import { matchesStar } from '../star/natalStar';
 
-const _concatStars = (...stars: Star[][]): StarKey[] =>
-  Array.from(stars)
-    .reduce((prev, next) => {
-      return [...prev, ...next];
-    }, [])
-    .map((item) => kot<StarKey>(item.name));
+const _concatStars = (...stars: Star[][]): Star[] => ([] as Star[]).concat(...stars);
 
-const _includeAll = (allStarsInPalace: StarKey[], targetStars: StarName[]) => {
-  const starKeys = targetStars.map((item) => kot<StarKey>(item));
+const _includeAll = (stars: Star[], names: StarName[]) => names.every((name) => stars.some(matchesStar(name)));
 
-  return starKeys.every((star) => allStarsInPalace.includes(star));
-};
+const _excludeAll = (stars: Star[], names: StarName[]) => !_includeOneOf(stars, names);
 
-const _excludeAll = (allStarsInPalace: StarKey[], targetStars: StarName[]) => {
-  const starKeys = targetStars.map((item) => kot<StarKey>(item));
-
-  return starKeys.every((star) => !allStarsInPalace.includes(star));
-};
-
-const _includeOneOf = (allStarsInPalace: StarKey[], targetStars: StarName[]) => {
-  const starKeys = targetStars.map((item) => kot<StarKey>(item));
-
-  return starKeys.some((star) => allStarsInPalace.includes(star));
-};
+const _includeOneOf = (stars: Star[], names: StarName[]) => names.some((name) => stars.some(matchesStar(name)));
 
 const _includeMutagen = (stars: Star[], mutagen: Mutagen) => {
   const mutagenKey = kot<MutagenKey>(mutagen);
@@ -327,20 +312,20 @@ export const isFlankedByOneOfStars = ($: IFunctinalFlankingPalaces, stars: StarN
 export const notFlankedByStars = ($: IFunctinalFlankingPalaces, stars: StarName[]): boolean =>
   _excludeAll(_getAllStarsInFlankingPalaces($), stars);
 
-export const mutagensToStars = (heavenlyStem: HeavenlyStemName, mutagens: Mutagen | Mutagen[]) => {
-  const muts = Array.isArray(mutagens) ? mutagens : [mutagens];
-  const stars: StarName[] = [];
-  const mutagenStars = getMutagensByHeavenlyStem(heavenlyStem);
-
-  muts.forEach((withMutagen) => {
-    const mutagenIndex = MUTAGEN.indexOf(kot<MutagenKey>(withMutagen));
-
-    if (!mutagenStars[mutagenIndex]) {
-      return;
-    }
-
-    stars.push(mutagenStars[mutagenIndex]);
-  });
-
-  return stars;
+/**
+ * 按指定的四化顺序取星曜标识，保留重复项，跳过缺失项。
+ *
+ * @internal
+ * @version 2.7.0
+ * @param heavenlyStem 宫干
+ * @param mutagens 要查询的四化
+ * @returns 四化对应的星曜标识
+ */
+export const mutagenKeys = (heavenlyStem: HeavenlyStemName, mutagens: Mutagen | Mutagen[]) => {
+  const keys = targets(heavenlyStem);
+  const changes = Array.isArray(mutagens) ? mutagens : [mutagens];
+  return changes.map((change) => keys[MUTAGEN.indexOf(kot<MutagenKey>(change))]).filter(Boolean);
 };
+
+export const mutagensToStars = (heavenlyStem: HeavenlyStemName, mutagens: Mutagen | Mutagen[]) =>
+  mutagenKeys(heavenlyStem, mutagens).map((key) => t<StarName>(key));

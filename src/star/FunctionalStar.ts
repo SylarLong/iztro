@@ -3,7 +3,9 @@ import { IFunctionalAstrolabe } from '../astro/FunctionalAstrolabe';
 import { IFunctionalPalace } from '../astro/FunctionalPalace';
 import { IFunctionalSurpalaces } from '../astro/FunctionalSurpalaces';
 import { Star } from '../data/types';
-import { Brightness, BrightnessKey, kot, Mutagen, MutagenKey } from '../i18n';
+import { Brightness, BrightnessKey, getLanguage, kot, Mutagen, MutagenKey, withLanguage } from '../i18n';
+import type { MarkdownOptions } from '../data/types/markdown';
+import { formatStar } from '../utils/markdown';
 import { serialize } from '../utils/toJSON';
 
 /**
@@ -18,6 +20,16 @@ export interface IFunctionalStar extends Star {
    * @version 2.6.0
    */
   toJSON: () => Star;
+
+  /**
+   * 导出星曜及可用的宫位、亮度和生年四化，仅 compact 选项生效。
+   *
+   * @version 2.7.0
+   *
+   * @param options 【可选】Markdown 导出选项
+   * @returns 使用生成时语言和配置的 Markdown 文本
+   */
+  toMarkdown: (options?: MarkdownOptions) => string;
 
   /**
    * 获取星耀所在宫位
@@ -98,10 +110,16 @@ export default class FunctionalStar implements IFunctionalStar {
     this.brightness = data.brightness;
     this.mutagen = data.mutagen;
 
+    // 流曜和重排生成的星曜可能未经过星盘的上下文绑定。
+    const language = getLanguage();
+    this.toMarkdown = (options) => withLanguage(language, () => formatStar(this, options));
+
     return this;
   }
 
   toJSON = (): Star => serialize<Star>(this);
+
+  toMarkdown: (options?: MarkdownOptions) => string;
 
   oppositePalace = (): IFunctionalPalace | undefined => {
     if (!this._palace || !this._astrolabe) {

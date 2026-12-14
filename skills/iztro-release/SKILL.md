@@ -29,7 +29,7 @@ description: 在 astro（SylarLong/iztro）仓库中执行版本发布。当用�
 
 ```sh
 yarn test:release
-yarn test --runInBand
+yarn test --no-file-parallelism
 yarn lint
 yarn tsc --noEmit
 yarn build:umd

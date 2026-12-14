@@ -1,12 +1,11 @@
 import { getHeavenlyStemAndEarthlyBranchBySolarDate, getSign, getZodiac, lunar2solar, solar2lunar } from 'lunar-lite';
-import type { LunarDate } from 'lunar-lite/lib/types';
+import type { AstrolabePlugins } from '..';
 import { CHINESE_TIME, EARTHLY_BRANCHES, HEAVENLY_STEMS, TIME_RANGE, earthlyBranches } from '../data';
 import { Language, Option, Plugin } from '../data/types';
 import {
   EarthlyBranchKey,
   EarthlyBranchName,
   GenderName,
-  getLanguage,
   HeavenlyStemKey,
   HeavenlyStemName,
   StarName,
@@ -27,33 +26,17 @@ import { fixIndex, translateChineseDate } from '../utils';
 import FunctionalAstrolabe from './FunctionalAstrolabe';
 import FunctionalPalace, { IFunctionalPalace } from './FunctionalPalace';
 import { getPalaceNames, getSoulAndBody, getHoroscope, getFiveElementsClass } from './palace';
-import FunctionalStar from '../star/FunctionalStar';
+import { natalStar, natalStarKey } from '../star/natalStar';
 import { getConfig, resolveConfig, withConfig } from './config';
+import { registerPalaces } from '../utils/markdown';
 import { bindContext } from './context';
 import { validateDate, validateTimeIndex, validateGender, validateBoolean } from '../utils/validation';
-import { normalizeDayBoundary } from '../utils/date';
+import { formatLunarDate, normalizeDayBoundary } from '../utils/date';
+
+// 只扩展排盘的默认返回类型，保留显式泛型，并避免要求基础星盘类实现第三方插件。
+type DefaultAstrolabe = FunctionalAstrolabe & AstrolabePlugins;
 
 const _plugins = [] as Plugin[];
-/**
- * 按当前排盘语言格式化农历日期。
- *
- * @internal
- * @version 2.6.2
- */
-const formatLunarDate = (lunarDate: LunarDate): string => {
-  const language = getLanguage();
-  if (language === 'zh-CN' || language === 'zh-TW') {
-    return lunarDate.toString(true);
-  }
-
-  return t<string>('lunarDate', {
-    year: lunarDate.lunarYear,
-    month: lunarDate.lunarMonth,
-    day: lunarDate.lunarDay,
-    leapMonth: lunarDate.isLeap ? t<string>('leapMonth') : '',
-  });
-};
-
 /**
  * 批量加载插件
  *
@@ -90,7 +73,7 @@ export { config, getConfig, resetConfig } from './config';
  * @param language 输出语言
  * @returns 星盘信息
  */
-export function astrolabeBySolarDate<T extends FunctionalAstrolabe>(
+export function astrolabeBySolarDate<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   solarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -110,7 +93,7 @@ export function astrolabeBySolarDate<T extends FunctionalAstrolabe>(
  * @param language 输出语言
  * @returns 星盘信息
  */
-export function bySolar<T extends FunctionalAstrolabe>(
+export function bySolar<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   solarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -239,7 +222,7 @@ export function bySolar<T extends FunctionalAstrolabe>(
  * @param language 输出语言
  * @returns 星盘数据
  */
-export function astrolabeByLunarDate<T extends FunctionalAstrolabe>(
+export function astrolabeByLunarDate<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   lunarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -261,7 +244,7 @@ export function astrolabeByLunarDate<T extends FunctionalAstrolabe>(
  * @param language 输出语言
  * @returns 星盘数据
  */
-export function byLunar<T extends FunctionalAstrolabe>(
+export function byLunar<T extends FunctionalAstrolabe = DefaultAstrolabe>(
   lunarDateStr: string,
   timeIndex: number,
   gender: GenderName,
@@ -330,7 +313,7 @@ export function rearrangeAstrolable<T extends FunctionalAstrolabe>({
   );
 
   astrolable.palaces.forEach((palace, i) => {
-    const _tianshangIdx = palace.adjectiveStars.findIndex((item) => kot(item.name) === 'tianshang');
+    const _tianshangIdx = palace.adjectiveStars.findIndex((item) => natalStarKey(item) === 'tianshang');
 
     if (_tianshangIdx !== -1 && tianshangIndex !== i) {
       // 当天伤不应该在该宫位时，删之
@@ -339,10 +322,10 @@ export function rearrangeAstrolable<T extends FunctionalAstrolabe>({
 
     if (_tianshangIdx === -1 && tianshangIndex === i) {
       // 当天伤应该在该宫位却不在，加之
-      palace.adjectiveStars.push(new FunctionalStar({ name: t('tianshang'), type: 'adjective', scope: 'origin' }));
+      palace.adjectiveStars.push(natalStar('tianshang', 'adjective'));
     }
 
-    const _tianshiIdx = palace.adjectiveStars.findIndex((item) => kot(item.name) === 'tianshi');
+    const _tianshiIdx = palace.adjectiveStars.findIndex((item) => natalStarKey(item) === 'tianshi');
 
     if (_tianshiIdx !== -1 && tianshiIndex !== i) {
       // 当天使不应该在该宫位时，删之
@@ -351,10 +334,10 @@ export function rearrangeAstrolable<T extends FunctionalAstrolabe>({
 
     if (_tianshiIdx === -1 && tianshiIndex === i) {
       // 当天使应该在该宫位却不在，加之
-      palace.adjectiveStars.push(new FunctionalStar({ name: t('tianshi'), type: 'adjective', scope: 'origin' }));
+      palace.adjectiveStars.push(natalStar('tianshi', 'adjective'));
     }
 
-    const _tiancaiIndex = palace.adjectiveStars.findIndex((item) => kot(item.name) === 'tiancai');
+    const _tiancaiIndex = palace.adjectiveStars.findIndex((item) => natalStarKey(item) === 'tiancai');
 
     if (_tiancaiIndex !== -1 && tiancaiIndex !== i) {
       // 当天才不应该在该宫位时，删之
@@ -363,7 +346,7 @@ export function rearrangeAstrolable<T extends FunctionalAstrolabe>({
 
     if (_tiancaiIndex === -1 && tiancaiIndex === i) {
       // 当天才应该在该宫位却不在，加之
-      palace.adjectiveStars.push(new FunctionalStar({ name: t('tiancai'), type: 'adjective', scope: 'origin' }));
+      palace.adjectiveStars.push(natalStar('tiancai', 'adjective'));
     }
 
     palace.name = palaceNames[i];
@@ -377,6 +360,7 @@ export function rearrangeAstrolable<T extends FunctionalAstrolabe>({
   astrolable.earthlyBranchOfSoulPalace = t(astrolable.palace('命宫')!.earthlyBranch);
   astrolable.earthlyBranchOfBodyPalace = t(astrolable.palace('身宫')!.earthlyBranch);
 
+  registerPalaces(astrolable);
   return astrolable;
 }
 
@@ -388,7 +372,7 @@ export function rearrangeAstrolable<T extends FunctionalAstrolabe>({
  * @param param0 排盘参数
  * @returns 星盘信息
  */
-export function withOptions<T extends FunctionalAstrolabe>(option: Option): T {
+export function withOptions<T extends FunctionalAstrolabe = DefaultAstrolabe>(option: Option): T {
   const { type = 'solar', dateStr, timeIndex, gender, isLeapMonth, fixLeap, language, astroType, config: cfg } = option;
 
   if (!['solar', 'lunar'].includes(type)) throw new Error('invalid date type.');

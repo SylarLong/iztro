@@ -1143,6 +1143,11 @@ describe('Astrolabe', () => {
     expect(getMajorStarByLunarDate('2017-6-30', 2, true)).toEqual(getMajorStarBySolarDate('2017-8-21', 2));
   });
 
+  test('rejects day 30 of the 29-day regular month even when its leap month has 30 days', () => {
+    expect(() => astro.byLunar('2017-6-30', 2, '女', false)).toThrow('invalid lunar date.');
+    expect(() => getMajorStarByLunarDate('2017-6-30', 2, false)).toThrow('invalid lunar date.');
+  });
+
   test('getZodiacBySolarDate()', () => {
     expect(getZodiacBySolarDate('2023-2-20')).toEqual('兔');
     expect(getZodiacBySolarDate('2023-2-20', 'en-US')).toEqual('rabbit');

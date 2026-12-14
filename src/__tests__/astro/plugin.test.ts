@@ -1,10 +1,18 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, expectTypeOf, test } from 'vitest';
 import { astro } from '../..';
 import FunctionalAstrolabe from '../../astro/FunctionalAstrolabe';
 
 export interface IAstrolabe extends FunctionalAstrolabe {
   myNewFunc: () => string;
   majorStar: () => string;
+}
+
+// 插件只需声明一次扩展成员，排盘调用方无需再传入 IAstrolabe。
+declare module '../..' {
+  interface AstrolabePlugins {
+    myNewFunc: IAstrolabe['myNewFunc'];
+    majorStar: IAstrolabe['majorStar'];
+  }
 }
 
 // 创建一个插件函数
@@ -46,22 +54,24 @@ astro.config({
 });
 
 describe('plugin test', () => {
-  test('plugin::bySolar', () => {
-    const astrolabe = astro.bySolar<IAstrolabe>('2023-10-18', 4, 'female');
+  test('bySolar 无需显式泛型即可使用两个插件', () => {
+    const astrolabe = astro.bySolar('2023-10-18', 4, 'female');
 
+    expectTypeOf(astrolabe.myNewFunc).toEqualTypeOf<() => string>();
+    expectTypeOf(astrolabe.majorStar).toEqualTypeOf<() => string>();
     expect(astrolabe.myNewFunc()).toEqual('火六局');
     expect(astrolabe.majorStar()).toEqual('七杀');
   });
 
-  test('plugin::byLunar', () => {
-    const astrolabe = astro.byLunar<IAstrolabe>('2023-10-18', 4, 'female');
+  test('byLunar 无需显式泛型即可使用两个插件', () => {
+    const astrolabe = astro.byLunar('2023-10-18', 4, 'female');
 
     expect(astrolabe.myNewFunc()).toEqual('火六局');
     expect(astrolabe.majorStar()).toEqual('太阳,太阴');
   });
 
-  test('plugin::withOptions', () => {
-    const astrolabe = astro.withOptions<IAstrolabe>({
+  test('withOptions 无需显式泛型即可使用两个插件', () => {
+    const astrolabe = astro.withOptions({
       dateStr: '2023-10-18',
       timeIndex: 4,
       gender: 'female',
